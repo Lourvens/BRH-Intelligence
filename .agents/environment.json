@@ -1,0 +1,13 @@
+{
+  "install": "uv sync --all-packages && bun install && if [ ! -f .env ] && [ -f .env.example ]; then cp .env.example .env && sed -i 's/^BRH_VECTOR_BACKEND=pinecone$/BRH_VECTOR_BACKEND=memory/' .env && sed -i 's/^BRH_EMBEDDING_PROVIDER=openrouter$/BRH_EMBEDDING_PROVIDER=hashing/' .env && sed -i 's/^LANGSMITH_TRACING=true$/LANGSMITH_TRACING=false/' .env && sed -i 's/^BRH_RATE_LIMIT_TRUST_PROXY=true$/BRH_RATE_LIMIT_TRUST_PROXY=false/' .env; fi && if [ ! -f apps/web/.env.local ] && [ -f apps/web/.env.example ]; then cp apps/web/.env.example apps/web/.env.local; fi && if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then docker compose up -d postgres && for i in $(seq 1 30); do docker exec brh-postgres pg_isready -U brh -d brh_corpus >/dev/null 2>&1 && break; sleep 1; done && uv run python -m brh_core.db.migrate; fi",
+  "terminals": [
+    {
+      "name": "agent-server",
+      "command": "cd services/agent && uv run langgraph dev --host 127.0.0.1 --port 2024 --no-browser"
+    },
+    {
+      "name": "web",
+      "command": "cd apps/web && bun dev"
+    }
+  ]
+}
